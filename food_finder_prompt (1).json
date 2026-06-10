@@ -1,0 +1,133 @@
+{
+  "project": "Food Finder",
+  "description": "Aplicativo React Native com Expo que permite ao usuário encontrar restaurantes próximos utilizando a localização atual do dispositivo.",
+  "tech_stack": {
+    "framework": "React Native",
+    "language": "TypeScript",
+    "platform": "Expo",
+    "dependencies": ["expo-location"]
+  },
+  "screens": [
+    {
+      "name": "HomeScreen",
+      "file": "App.tsx",
+      "description": "Tela principal e única do aplicativo.",
+      "layout": "ScrollView vertical",
+      "components": [
+        {
+          "type": "Button",
+          "label": "Obter Localização",
+          "action": "localizar",
+          "description": "Solicita permissão de localização ao sistema operacional e, se concedida, obtém latitude e longitude atuais do dispositivo."
+        },
+        {
+          "type": "Button",
+          "label": "Buscar Restaurantes",
+          "action": "buscarRestaurantes",
+          "description": "Realiza uma requisição à API OpenStreetMap (Nominatim) buscando restaurantes. Deve exibir indicador de carregamento (ActivityIndicator) enquanto a requisição estiver em andamento."
+        },
+        {
+          "type": "Text",
+          "label": "Latitude",
+          "description": "Exibe a latitude obtida. Mostra 'Latitude: --' enquanto não houver localização."
+        },
+        {
+          "type": "Text",
+          "label": "Longitude",
+          "description": "Exibe a longitude obtida. Mostra 'Longitude: --' enquanto não houver localização."
+        },
+        {
+          "type": "List",
+          "description": "Lista de restaurantes retornados pela API. Cada item exibe: nome do restaurante (display_name), endereço completo, latitude e longitude do estabelecimento. Quando a lista estiver vazia após uma busca, exibir a mensagem: 'Nenhum restaurante encontrado'."
+        }
+      ]
+    }
+  ],
+  "types": {
+    "Coordenadas": {
+      "latitude": "number",
+      "longitude": "number"
+    },
+    "Restaurante": {
+      "display_name": "string",
+      "lat": "string",
+      "lon": "string",
+      "address": "object (opcional, vindo da API)"
+    }
+  },
+  "state": [
+    {
+      "name": "localizacao",
+      "type": "Coordenadas | null",
+      "initial": "null",
+      "description": "Armazena latitude e longitude do usuário."
+    },
+    {
+      "name": "restaurantes",
+      "type": "Restaurante[]",
+      "initial": "[]",
+      "description": "Armazena a lista de restaurantes retornados pela API."
+    },
+    {
+      "name": "carregando",
+      "type": "boolean",
+      "initial": "false",
+      "description": "Controla a exibição do indicador de carregamento durante a busca na API."
+    },
+    {
+      "name": "buscaRealizada",
+      "type": "boolean",
+      "initial": "false",
+      "description": "Indica se o usuário já executou pelo menos uma busca, para exibir 'Nenhum restaurante encontrado' apenas após uma tentativa."
+    }
+  ],
+  "functions": [
+    {
+      "name": "localizar",
+      "async": true,
+      "steps": [
+        "Chamar Location.requestForegroundPermissionsAsync() para solicitar permissão.",
+        "Se status !== 'granted', exibir alert('Permissão de localização negada.') e encerrar.",
+        "Chamar Location.getCurrentPositionAsync({}) para obter posição.",
+        "Atualizar o estado 'localizacao' com { latitude, longitude } extraídos de posicao.coords."
+      ]
+    },
+    {
+      "name": "buscarRestaurantes",
+      "async": true,
+      "steps": [
+        "Setar 'carregando' como true e 'buscaRealizada' como true.",
+        "Fazer fetch para 'https://nominatim.openstreetmap.org/search?q=restaurante&format=json&addressdetails=1'.",
+        "Aguardar resposta e converter para JSON.",
+        "Atualizar o estado 'restaurantes' com os dados recebidos.",
+        "Setar 'carregando' como false."
+      ]
+    }
+  ],
+  "api": {
+    "name": "OpenStreetMap Nominatim",
+    "endpoint": "https://nominatim.openstreetmap.org/search",
+    "params": {
+      "q": "restaurante",
+      "format": "json",
+      "addressdetails": "1"
+    },
+    "response_fields_used": ["display_name", "lat", "lon", "address"]
+  },
+  "ui_behavior": {
+    "loading_indicator": "Exibir <ActivityIndicator> centralizado enquanto 'carregando' for true, no lugar da lista.",
+    "empty_state": "Se 'buscaRealizada' for true e 'restaurantes' estiver vazio e 'carregando' for false, exibir <Text>Nenhum restaurante encontrado</Text>.",
+    "coordinates_placeholder": "Enquanto 'localizacao' for null, exibir 'Latitude: --' e 'Longitude: --'."
+  },
+  "permissions": {
+    "expo_location": "foreground",
+    "notes": "Adicionar expo-location ao app.json em plugins se necessário para builds com EAS."
+  },
+  "installation": {
+    "commands": [
+      "npx create-expo-app FoodFinder --template blank-typescript",
+      "cd FoodFinder",
+      "npx expo install expo-location"
+    ]
+  }
+}
